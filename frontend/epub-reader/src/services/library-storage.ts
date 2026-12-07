@@ -26,6 +26,11 @@ export async function loadLibrary(): Promise<LibraryBook[]> {
   }
 }
 
+export async function loadBook(id: string) {
+  const books = await loadLibrary();
+  return books.find((book) => book.id === id);
+}
+
 export async function storeBook({ asset, bytes, metadata }: StoreBookInput): Promise<LibraryBook> {
   ensureLibraryDirectory();
   const id = newId();

@@ -54,6 +54,16 @@ export async function loadLibrary() {
     .sort((a, b) => b.importedAt.localeCompare(a.importedAt));
 }
 
+export async function loadBook(id: string) {
+  const database = await openDatabase();
+  const transaction = database.transaction(STORE_NAME, 'readonly');
+  const record = await requestResult<WebBookRecord | undefined>(
+    transaction.objectStore(STORE_NAME).get(id)
+  );
+  database.close();
+  return record ? withCoverUri(record) : undefined;
+}
+
 export async function storeBook({ asset, bytes, metadata }: StoreBookInput): Promise<LibraryBook> {
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   const epub = new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'application/epub+zip' });

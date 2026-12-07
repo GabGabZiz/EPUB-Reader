@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ function formatFileSize(size?: number) {
 }
 
 export default function LibraryScreen() {
+  const router = useRouter();
   const theme = useTheme();
   const { books, message, isLoading, isImporting, importBooks, removeBook } = useLibrary();
 
@@ -139,25 +141,55 @@ export default function LibraryScreen() {
                     <View
                       key={book.id}
                       style={[styles.bookRow, { borderColor: theme.backgroundElement }]}>
-                      <View style={styles.bookCover}>
-                        {book.coverUri ? (
-                          <Image source={book.coverUri} style={styles.coverImage} contentFit="cover" />
-                        ) : (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Open ${book.title}`}
+                        onPress={() =>
+                          router.push({ pathname: '/book/[id]', params: { id: book.id } })
+                        }
+                        style={({ pressed }) => [styles.bookLink, pressed && styles.pressedBook]}>
+                        <View style={styles.bookCover}>
+                          {book.coverUri ? (
+                            <Image
+                              source={book.coverUri}
+                              style={styles.coverImage}
+                              contentFit="cover"
+                            />
+                          ) : (
+                            <SymbolView
+                              name={{
+                                ios: 'book.closed.fill',
+                                android: 'menu_book',
+                                web: 'menu_book',
+                              }}
+                              tintColor={ACCENT}
+                              size={24}
+                            />
+                          )}
+                        </View>
+                        <View style={styles.bookInfo}>
+                          <ThemedText numberOfLines={1} style={styles.bookName}>
+                            {book.title}
+                          </ThemedText>
+                          <ThemedText
+                            numberOfLines={1}
+                            style={styles.bookMeta}
+                            themeColor="textSecondary">
+                            {book.author ? `${book.author} · ` : ''}EPUB · {formatFileSize(book.size)}
+                          </ThemedText>
+                        </View>
+                        <View style={styles.bookChevron}>
                           <SymbolView
-                            name={{ ios: 'book.closed.fill', android: 'menu_book', web: 'menu_book' }}
-                            tintColor={ACCENT}
-                            size={24}
+                            name={{
+                              ios: 'chevron.right',
+                              android: 'chevron_right',
+                              web: 'chevron_right',
+                            }}
+                            tintColor={theme.textSecondary}
+                            size={18}
                           />
-                        )}
-                      </View>
-                      <View style={styles.bookInfo}>
-                        <ThemedText numberOfLines={1} style={styles.bookName}>
-                          {book.title}
-                        </ThemedText>
-                        <ThemedText style={styles.bookMeta} themeColor="textSecondary">
-                          {book.author ? `${book.author} · ` : ''}EPUB · {formatFileSize(book.size)}
-                        </ThemedText>
-                      </View>
+                        </View>
+                      </Pressable>
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Remove ${book.title}`}
@@ -339,14 +371,28 @@ const styles = StyleSheet.create({
   readyText: { color: SUCCESS, fontSize: 12, lineHeight: 16, fontWeight: '800' },
   bookList: { gap: Spacing.two },
   bookRow: {
+    width: '100%',
     minHeight: 80,
     borderWidth: 1,
     borderRadius: 18,
-    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  bookLink: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    minHeight: 78,
+    paddingLeft: 12,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
   },
+  pressedBook: { opacity: 0.65, backgroundColor: ACCENT_SOFT },
   bookCover: {
+    flexShrink: 0,
     width: 48,
     height: 56,
     borderRadius: 12,
@@ -356,10 +402,17 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   coverImage: { width: '100%', height: '100%' },
-  bookInfo: { flex: 1, paddingHorizontal: 12 },
+  bookInfo: { flexGrow: 1, flexShrink: 1, minWidth: 0, paddingHorizontal: 12 },
   bookName: { fontSize: 15, lineHeight: 21, fontWeight: '700' },
   bookMeta: { marginTop: 2, fontSize: 12, lineHeight: 17, fontWeight: '400' },
-  removeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  bookChevron: { width: 24, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  removeButton: {
+    width: 48,
+    flexShrink: 0,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.55 },
   featureRow: {
     marginTop: Spacing.five,
